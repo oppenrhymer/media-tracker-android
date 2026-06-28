@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -97,7 +96,8 @@ fun SearchScreen(
                     }
                 }),
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(40.dp)
+                colors = OutlinedTextFieldDefaults.colors( focusedBorderColor = MaterialTheme.colorScheme.primary),
+                shape = RoundedCornerShape(28.dp)
             )
         }
         MediaTypeFilterChips(
@@ -195,7 +195,7 @@ private fun LibraryItemCard(
             .fillMaxWidth()
             .clickable { onClick() },
         shape     = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -227,8 +227,7 @@ private fun LibraryItemCard(
             Spacer(Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(item.media.title, style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold, maxLines = 2)
+                Text(item.media.title, style = MaterialTheme.typography.titleSmall, maxLines = 2)
                 Spacer(Modifier.height(2.dp))
                 Text(item.media.creatorCredit(LocalContext.current),
                     style = MaterialTheme.typography.bodySmall,

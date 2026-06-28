@@ -16,9 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.mediaQuery
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -26,6 +26,12 @@ import coil.compose.AsyncImage
 import edu.metrostate.ics342.mediatracker.data.model.LibraryItem
 import edu.metrostate.ics342.mediatracker.data.model.LibraryStatus
 import edu.metrostate.ics342.mediatracker.data.model.creatorCredit
+import edu.metrostate.ics342.mediatracker.theme.Finished
+import edu.metrostate.ics342.mediatracker.theme.FinishedContainer
+import edu.metrostate.ics342.mediatracker.theme.InProgress
+import edu.metrostate.ics342.mediatracker.theme.InProgressContainer
+import edu.metrostate.ics342.mediatracker.theme.WantTo
+import edu.metrostate.ics342.mediatracker.theme.WantToContainer
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,7 +67,13 @@ fun LibraryScreen(
                     FilterChip(
                         selected = selectedType == key,
                         onClick  = { selectedType = key },
-                        label    = { Text(stringResource(labelRes)) }
+                        label    = { Text(stringResource(labelRes)) },
+                        shape = RoundedCornerShape(8.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     )
                 }
         }
@@ -168,7 +180,7 @@ private fun LibraryItemCard(
     Card(
         modifier  = Modifier.fillMaxWidth().clickable { onClick() },
         shape     = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -200,8 +212,7 @@ private fun LibraryItemCard(
             Spacer(Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(item.media.title, style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold, maxLines = 2)
+                Text(item.media.title, style = MaterialTheme.typography.titleSmall, maxLines = 2)
                 Spacer(Modifier.height(2.dp))
                 Text(item.media.creatorCredit(LocalContext.current),
                     style = MaterialTheme.typography.bodySmall,
@@ -210,7 +221,31 @@ private fun LibraryItemCard(
                 SuggestionChip(
                     onClick = { statusDialogVisible = true },
                     label   = { Text(stringResource(item.status.labelRes),
-                        style = MaterialTheme.typography.labelSmall) }
+                        style = MaterialTheme.typography.labelSmall) },
+                    colors =
+                        when(item.status.ordinal) {
+                            0 ->
+                                SuggestionChipDefaults.suggestionChipColors(
+                                    containerColor = WantToContainer,
+                                    labelColor = WantTo
+                                );
+                            1 ->
+                                SuggestionChipDefaults.suggestionChipColors(
+                                    containerColor = InProgressContainer,
+                                    labelColor = InProgress
+                                );
+                            2 ->
+                                SuggestionChipDefaults.suggestionChipColors(
+                                    containerColor = FinishedContainer,
+                                    labelColor = Finished
+                                );
+                            else ->
+                                SuggestionChipDefaults.suggestionChipColors(
+                                    containerColor = WantToContainer,
+                                    labelColor = WantTo
+                                );
+                        }
+
                 )
             }
 
@@ -235,4 +270,13 @@ private fun LibraryItemCard(
             }
         }
     }
+}
+
+@Preview
+@Composable
+fun PreviewLibraryScreen() {
+    LibraryScreen(
+        onMediaClick = {}
+    )
+
 }
