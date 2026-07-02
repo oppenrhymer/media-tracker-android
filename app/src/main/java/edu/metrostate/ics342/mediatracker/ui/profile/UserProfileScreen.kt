@@ -120,12 +120,20 @@ fun UserProfileScreen(
             if (isFollowing) {
                 OutlinedButton(
                     onClick  = { isFollowing = false },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors   = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary
+                    ),
+                    shape = RoundedCornerShape(20.dp)
                 ) { Text(stringResource(edu.metrostate.ics342.mediatracker.R.string.action_following)) }
             } else {
                 Button(
                     onClick  = { isFollowing = true },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors   = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary
+                    ),
+                    shape = RoundedCornerShape(20.dp)
                 ) { Text(stringResource(edu.metrostate.ics342.mediatracker.R.string.action_follow)) }
             }
 

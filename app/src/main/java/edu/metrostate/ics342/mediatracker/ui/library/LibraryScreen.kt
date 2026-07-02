@@ -89,7 +89,11 @@ fun LibraryScreen(
                         index = index, count = LibraryStatus.values().size),
                     selected = selectedStatus == status,
                     onClick  = { viewModel.updateFilter(status) },
-                    label    = { Text(stringResource(status.labelRes)) }
+                    label    = { Text(stringResource(status.labelRes)) },
+                    colors = SegmentedButtonDefaults.colors(
+                        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        activeContainerColor = MaterialTheme.colorScheme.primaryContainer
+                    )
                 )
             }
         }
