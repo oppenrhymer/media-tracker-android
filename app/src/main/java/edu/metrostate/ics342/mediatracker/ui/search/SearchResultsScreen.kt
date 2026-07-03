@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -98,7 +97,8 @@ fun SearchResultsScreen(
                     }
                 ),
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(40.dp)
+                colors = OutlinedTextFieldDefaults.colors( focusedBorderColor = MaterialTheme.colorScheme.primary),
+                shape = RoundedCornerShape(28.dp)
             )
         }
 
@@ -131,79 +131,7 @@ fun SearchResultsScreen(
         }
     }
 }
-/*
-@Composable
-private fun MediaResultCard(
-    item: Media
-) {
-    var menuExpanded by remember { mutableStateOf(false) }
-    var statusDialogVisible by remember { mutableStateOf(false) }
 
-
-    Card(
-        modifier  = Modifier
-            .fillMaxWidth(),
-        shape     = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(64.dp, 90.dp)
-                    .clip(RoundedCornerShape(6.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (item.coverUrl != null) {
-                    AsyncImage(
-                        model             = item.coverUrl,
-                        contentDescription = item.title,
-                        contentScale      = ContentScale.Crop,
-                        modifier          = Modifier.fillMaxSize()
-                    )
-                } else {
-                    Surface(color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxSize()) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(when (item.mediaType) {
-                                "book" -> "📖"; "movie" -> "🎬"; "show" -> "📺"
-                                else -> "?"
-                            }, style = MaterialTheme.typography.titleLarge)
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(item.title, style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold, maxLines = 2)
-                Spacer(Modifier.height(2.dp))
-                Text(item.creatorCredit(LocalContext.current),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(6.dp))
-                /*SuggestionChip(
-                    onClick = { statusDialogVisible = true },
-                    label   = { Text(stringResource(item.status.labelRes),
-                        style = MaterialTheme.typography.labelSmall) }
-                )*/
-            }
-
-
-        }
-    }
-}*/
-
-/*@Preview
-@Composable
-fun searchResultsScreenPreview() {
-    SearchResultsScreen(
-        onSearch = {},
-        onMediaClick = {},
-
-        )
-}*/
 
 val fakeSearchResults: List<Media> = List(60) { listOf(
     // Books

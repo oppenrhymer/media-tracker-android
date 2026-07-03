@@ -21,10 +21,12 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +51,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import edu.metrostate.ics342.mediatracker.theme.DarkBackground
 import edu.metrostate.ics342.mediatracker.theme.OnSurface
 import edu.metrostate.ics342.mediatracker.theme.PrimaryContainer
 import edu.metrostate.ics342.mediatracker.ui.profile.ProfileViewModel
@@ -108,7 +111,8 @@ fun RegisterScreen(
              )
 
         Text(stringResource(edu.metrostate.ics342.mediatracker.R.string.register_create_account), style = MaterialTheme.typography.headlineMedium,
-            color = Color.Black)
+            color = DarkBackground
+        )
 
         Spacer(Modifier.height(8.dp))
 
@@ -132,6 +136,7 @@ fun RegisterScreen(
                 onNext = { focusManager.moveFocus(FocusDirection.Down) }
             ),
             modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors( focusedBorderColor = MaterialTheme.colorScheme.primary),
             shape = RoundedCornerShape(8.dp)
         )
 
@@ -148,6 +153,7 @@ fun RegisterScreen(
                 onNext = { focusManager.moveFocus(FocusDirection.Down) }
             ),
             modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors( focusedBorderColor = MaterialTheme.colorScheme.primary),
             shape = RoundedCornerShape(8.dp)
         )
 
@@ -164,6 +170,7 @@ fun RegisterScreen(
                 onNext = { focusManager.moveFocus(FocusDirection.Down) }
             ),
             modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors( focusedBorderColor = MaterialTheme.colorScheme.primary),
             shape = RoundedCornerShape(8.dp)
         )
 
@@ -181,6 +188,7 @@ fun RegisterScreen(
                 onDone = { focusManager.clearFocus(); viewModel.onSignUpClicked() }
             ),
             modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors( focusedBorderColor = MaterialTheme.colorScheme.primary),
             shape = RoundedCornerShape(8.dp)
         )
         //SecureTextField
@@ -198,6 +206,7 @@ fun RegisterScreen(
                 onDone = { focusManager.clearFocus(); viewModel.onSignUpClicked() }
             ),
             modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors( focusedBorderColor = MaterialTheme.colorScheme.primary),
             shape = RoundedCornerShape(8.dp)
         )
 
@@ -222,7 +231,12 @@ fun RegisterScreen(
             enabled  = true, //TODO change to something meaningful
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(48.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            shape = RoundedCornerShape(20.dp)
         ) {
             /*if (isLoading) {
                 CircularProgressIndicator(
