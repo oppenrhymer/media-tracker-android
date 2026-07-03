@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,7 +55,7 @@ fun MediaDetailScreen(
     onWriteReview: (Int) -> Unit
 ) {
     val testMedia = Media(id = 10, mediaType = "book",  title = "Neuromancer",                                author = "William Gibson",          publishedYear = 1984, averageRating = 4.2f, ratingCount = 876,  genres = listOf("Science Fiction", "Cyberpunk"))
-    val testMediaDescription = "A book about computer ghosts and console cowboys."
+    val testMediaDescription = "A book about computer ghosts and console cowboys.\nA book about computer ghosts and console cowboys.\nA book about computer ghosts and console cowboys."
     val coverUrl = "https://image.tmdb.org/t/p/w300/tHhxWxge06goXU6ZQH1hj7vK8Hd.jpg"
     /*LaunchedEffect(mediaId) {
         viewModel.setMediaId(mediaId)
@@ -206,18 +207,30 @@ fun MediaDetailScreen(
             color = DarkBackground)
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("YEAR", style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(testMedia.publishedYear.toString(), style = MaterialTheme.typography.labelSmall)
+            Column(horizontalAlignment = Alignment.CenterHorizontally,modifier = Modifier.background(
+                MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 26.dp, vertical = 12.dp)
+
+                ) {
+
+
+                    Text(
+                        "YEAR", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        testMedia.publishedYear.toString(),
+                        style = MaterialTheme.typography.labelSmall
+                    )
 
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally,modifier = Modifier.background(
+                MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 26.dp, vertical = 12.dp)) {
                 Text(getMediaTypeCount(testMedia.mediaType), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("TEMP", style = MaterialTheme.typography.labelSmall)
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally,modifier = Modifier.background(
+                MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 26.dp, vertical = 12.dp)) {
                 Text("GENRE", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(testMedia.genres.get(0), style = MaterialTheme.typography.labelSmall)
