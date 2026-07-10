@@ -1,6 +1,7 @@
 package edu.metrostate.ics342.mediatracker.ui.search
 
 
+import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -62,7 +63,11 @@ fun SearchResultsScreen(
     val results by viewModel.results.collectAsState()
     val selectedType by viewModel.selectedType.collectAsState()
 
+    //FOR TESTING, a BAD ID
+    val badMedia = Media(id = 99999,  mediaType = "book",  title = "BAD MEDIA ID",                                      author = "Al Gore",           publishedYear = 1965, averageRating = 4.8f, ratingCount = 1847, genres = listOf("Science Fiction", "Epic"))
+
     LaunchedEffect(initialQuery) {
+        Log.d("SearchResScreen","InitialQuery: $initialQuery")
         viewModel.search(initialQuery)
     }
 
@@ -83,7 +88,7 @@ fun SearchResultsScreen(
             }
             OutlinedTextField(
                 value = searchBarQuery,
-                onValueChange = { },//{ displayName = it },
+                onValueChange = { searchBarQuery = it},//{ displayName = it },
                 singleLine = true,
                 placeholder = { Text(stringResource(edu.metrostate.ics342.mediatracker.R.string.search_box_hint)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
@@ -116,7 +121,11 @@ fun SearchResultsScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
+        MediaResultCard(
+            media           = badMedia,
+            onClick = { onMediaClick(badMedia.id)}
 
+        )
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -124,7 +133,7 @@ fun SearchResultsScreen(
             items(results, key = { it.id }) { item ->
                 MediaResultCard(
                     media           = item,
-                    onClick = {}
+                    onClick = { onMediaClick(item.id)}
 
                 )
             }

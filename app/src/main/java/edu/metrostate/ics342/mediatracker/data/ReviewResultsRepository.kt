@@ -1,0 +1,46 @@
+package edu.metrostate.ics342.mediatracker.data
+
+import android.util.Log
+import edu.metrostate.ics342.mediatracker.data.model.Review
+import edu.metrostate.ics342.mediatracker.data.network.ApiConstants
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+
+class ReviewResultsRepository() {
+    suspend fun getReviews(id: Int, accessToken: String?) : List<Review> {
+        val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val originalRequest = chain.request()
+                val newRequest = originalRequest.newBuilder()
+                    .header("Authorization", "Bearer $accessToken")
+                    .build()
+                chain.proceed(newRequest)
+            }
+            .build()
+        val api: ApiService = Retrofit.Builder()
+            .baseUrl(ApiConstants.BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(
+                Json.asConverterFactory(
+                    contentType="application/json; charset=utf-8".toMediaType()))
+            .build()
+            .create(ApiService::class.java)
+
+        Log.d("ReviewRepository", "getReviews-->id: $id");
+        val result = api.getReviews(
+            id = id
+        )
+        if (result != null) {
+            Log.d("ReviewRepository","getReviews result: $result")
+            Log.d("ReviewRepository","getReviews result.body: " + result.body())
+        }
+
+        if (result.code() == 404) {
+            return emptyList()
+        }
+        return result.body()!!
+    }
+}

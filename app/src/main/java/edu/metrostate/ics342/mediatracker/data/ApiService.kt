@@ -2,14 +2,20 @@ package edu.metrostate.ics342.mediatracker.data
 
 import edu.metrostate.ics342.mediatracker.data.model.CreateUserRequest
 import edu.metrostate.ics342.mediatracker.data.model.CreateUserResponse
+import edu.metrostate.ics342.mediatracker.data.model.LibraryItem
 import edu.metrostate.ics342.mediatracker.data.model.Media
+import edu.metrostate.ics342.mediatracker.data.model.MediaDetail
 import edu.metrostate.ics342.mediatracker.data.model.MediaSearchResponse
+import edu.metrostate.ics342.mediatracker.data.model.Review
 import edu.metrostate.ics342.mediatracker.data.model.TokenRequest
 import edu.metrostate.ics342.mediatracker.data.model.TokenResponse
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface ApiService {
 
@@ -20,6 +26,28 @@ interface ApiService {
     suspend fun login(@Body request: TokenRequest): TokenResponse
 
 
+    /*@GET("media")
+    suspend fun media() : List<Media>*/
+
     @GET("media")
-    suspend fun media() : List<Media>
+    suspend fun media(
+        @Query("query") query: String? = null,
+        @Query("type") type: String? = null,
+        @Query("limit") limit: Int = 20,
+        @Query("after") after: String? = null
+        ) : Response<List<Media>>
+
+    @GET("media/{id}")
+    suspend fun mediaDetail(@Path("id") id: Int = -1
+    ) :Response<MediaDetail>
+
+    @GET("library/{id}")
+    suspend fun getLibrary(
+        @Path("id") id: Int = -1
+    ) : Response<LibraryItem>
+
+    @GET("reviews")
+    suspend fun getReviews(
+        @Query("mediaId") id: Int = -1
+    ) : Response<List<Review>>
 }
