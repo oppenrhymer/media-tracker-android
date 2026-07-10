@@ -1,6 +1,7 @@
 package edu.metrostate.ics342.mediatracker.navigation
 
 import android.net.Uri
+import android.util.Log
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -83,6 +84,7 @@ fun MediaTrackerNavGraph(navController: NavHostController) {
             composable(Routes.SEARCH) {
                 SearchScreen(
                     onSearch = { query ->
+                        Log.d("NavGraphSearch","query: $query")
                         navController.navigate("search_results?query=${Uri.encode(query)}")
                     },
                     onMediaClick = { mediaId -> navController.navigate("media_detail/$mediaId") }
@@ -97,6 +99,7 @@ fun MediaTrackerNavGraph(navController: NavHostController) {
                 })
             ) { backStackEntry ->
                 val query = backStackEntry.arguments?.getString("query") ?: ""
+                Log.d("NavGraphSR","query from param: $query")
                 SearchResultsScreen(
                     initialQuery = query,
                     onBack       = { navController.popBackStack() },
@@ -110,9 +113,12 @@ fun MediaTrackerNavGraph(navController: NavHostController) {
                 )
             }
 
-            composable(route = Routes.MEDIA_DETAIL) {
+            composable(route = Routes.MEDIA_DETAIL,
+                       arguments = listOf(navArgument("mediaId") { type = NavType.IntType })) {
+                backStackEntry ->
+                val mediaId = backStackEntry.arguments?.getInt("mediaId") ?: -1
                 MediaDetailScreen(
-                    mediaId        = -1,
+                    mediaId        = mediaId,
                     onNavigateBack = { navController.popBackStack() },
                     onWriteReview  = { mediaId -> navController.navigate("write_review/$mediaId") }
                 )
