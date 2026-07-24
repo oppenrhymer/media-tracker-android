@@ -1,8 +1,10 @@
 package edu.metrostate.ics342.mediatracker.data
 
 import android.util.Log
+import edu.metrostate.ics342.mediatracker.data.model.AddFavoriteRequest
 import edu.metrostate.ics342.mediatracker.data.model.LibraryItem
 import edu.metrostate.ics342.mediatracker.data.model.MediaDetail
+import edu.metrostate.ics342.mediatracker.data.model.PutIntoLibraryRequest
 import edu.metrostate.ics342.mediatracker.data.network.ApiConstants
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -11,7 +13,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 class LibraryResultsRepository() {
-    suspend fun checkLibrary(id: Int, accessToken: String?) : String {
+    suspend fun checkLibrary(id: Int, accessToken: String?) : Int {
         val okHttpClient = OkHttpClient.Builder()
             .addInterceptor { chain ->
                 val originalRequest = chain.request()
@@ -40,8 +42,110 @@ class LibraryResultsRepository() {
         }
 
         if (result.code() == 404) {
-            return "NOT IN LIBRARY"
+            Log.d("LibraryRepository", "NOT IN LIBRARY")
         }
-        return result.body()?.status.toString()
+        return result.code()
+    }
+
+    suspend fun putIntoLibrary(id: Int, accessToken: String?) : Int {
+        val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val originalRequest = chain.request()
+                val newRequest = originalRequest.newBuilder()
+                    .header("Authorization", "Bearer $accessToken")
+                    .build()
+                chain.proceed(newRequest)
+            }
+            .build()
+        val api: ApiService = Retrofit.Builder()
+            .baseUrl(ApiConstants.BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(
+                Json.asConverterFactory(
+                    contentType="application/json; charset=utf-8".toMediaType()))
+            .build()
+            .create(ApiService::class.java)
+
+        Log.d("LibraryRepository", "etLibrary-->id: $id");
+        val libraryRequest = PutIntoLibraryRequest(
+            mediaId = id,
+            status = "want_to"
+        )
+        Log.d("LibraryRepository", "as json" + Json.encodeToString(libraryRequest))
+        val result = api.putIntoLibrary(libraryRequest)
+        if (result != null) {
+            Log.d("LibraryRepository","putIntoLibrary result: $result")
+            Log.d("LibraryRepository","putIntoLibrary result.body: " + result.body())
+        }
+
+        return result.code()
+    }
+
+    suspend fun addToFavorites(id: Int, accessToken: String?): Int {
+        val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val originalRequest = chain.request()
+                val newRequest = originalRequest.newBuilder()
+                    .header("Authorization", "Bearer $accessToken")
+                    .build()
+                chain.proceed(newRequest)
+            }
+            .build()
+        val api: ApiService = Retrofit.Builder()
+            .baseUrl(ApiConstants.BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(
+                Json.asConverterFactory(
+                    contentType="application/json; charset=utf-8".toMediaType()))
+            .build()
+            .create(ApiService::class.java)
+
+        Log.d("LibraryRepository", "saveToFavorites-->id: $id");
+
+        val favoriteRequest = AddFavoriteRequest(mediaId = id)
+        val result = api.addToFavorites(favoriteRequest)
+        if (result != null) {
+            Log.d("LibraryRepository","addToFavorites result: $result")
+            Log.d("LibraryRepository","addToFavorites result.body: " + result.body())
+        }
+        if (result.code() == 409) {
+            Log.d("LibraryRepository","Already in favorites!")
+        }
+        return result.code()
+    }
+
+    suspend fun checkFavorites(id: Int, accessToken: String?): Boolean {
+        val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val originalRequest = chain.request()
+                val newRequest = originalRequest.newBuilder()
+                    .header("Authorization", "Bearer $accessToken")
+                    .build()
+                chain.proceed(newRequest)
+            }
+            .build()
+        val api: ApiService = Retrofit.Builder()
+            .baseUrl(ApiConstants.BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(
+                Json.asConverterFactory(
+                    contentType="application/json; charset=utf-8".toMediaType()))
+            .build()
+            .create(ApiService::class.java)
+
+        Log.d("LibraryRepository", "checkFavorites-->id: $id");
+
+        val result = api.checkFavorites(id)
+        if (result != null) {
+            Log.d("LibraryRepository","checkFavorites result: $result")
+            Log.d("LibraryRepository","checkFavorites result.body: " + result.body())
+        }
+        if (result.code() == 200) {
+            Log.d("LibraryRepository","Already in favorites!")
+            return true
+        } else {
+            Log.d("LibraryRepository","Not in favorites!")
+            return false
+        }
     }
 }

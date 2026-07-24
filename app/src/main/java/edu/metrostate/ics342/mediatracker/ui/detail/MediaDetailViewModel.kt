@@ -36,6 +36,11 @@ class MediaDetailViewModel( application: Application) : AndroidViewModel(applica
             token = sessionRepository.getAccessToken()
         }
     }
+    private val _isInFavorites = MutableStateFlow(false)
+    val isInFavorites: StateFlow<Boolean> = _isInFavorites.asStateFlow()
+
+    private val _isInLibrary = MutableStateFlow(false)
+    val isInLibrary: StateFlow<Boolean> = _isInLibrary.asStateFlow()
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
     private val _mediaId = MutableStateFlow(-1)
@@ -64,12 +69,82 @@ class MediaDetailViewModel( application: Application) : AndroidViewModel(applica
             } else {
                 _reviews.value = reviewResultsRepository.getReviews(_mediaId.value, token)
 
-                val result = libraryResultsRepository.checkLibrary(_mediaId.value, token)
-                Log.d("MediaDetVM","checkLibary result: $result")
+                //val result = libraryResultsRepository.checkLibrary(_mediaId.value, token)
+                //Log.d("MediaDetVM","checkLibary result: $result")
+                checkLibrary()
+                checkFavorites()
             }
             _currMedia.value = result
             _isLoading.value = false
         }
+    }
+
+    fun putIntoLibrary() : String {
+        var returnStr = ""
+        viewModelScope.launch {
+
+            token = sessionRepository.getAccessToken()
+            Log.d("MediaDetVM", "Accesstoken in putIntoLibrary() : " + token)
+            val result = libraryResultsRepository.putIntoLibrary(mediaId.value, token)
+
+            if (result == 409) {
+                returnStr = "Item already in Library"
+            } else if (result == 201) {
+                _isInLibrary.value = true
+                returnStr =  "Added to library"
+            }
+
+
+        }
+
+        return returnStr
+    }
+
+    fun saveToFavorites() {
+        viewModelScope.launch {
+            token = sessionRepository.getAccessToken()
+            Log.d("MediaDetVM", "Accesstoken in saveToFavorites() : " + token)
+            val result = libraryResultsRepository.addToFavorites(mediaId.value, token)
+            if (result == 201) {
+                Log.d("MediaDetVM", "Saved to favorites!")
+                _isInFavorites.value = true
+            }
+
+        }
+    }
+    fun checkLibrary() : Boolean {
+        var inLibrary = false
+        viewModelScope.launch {
+            token = sessionRepository.getAccessToken()
+            Log.d("MediaDetVM","Checking for library $mediaId")
+            val result = libraryResultsRepository.checkLibrary(mediaId.value, token)
+            if (result == 200) {
+                Log.d("MediaDetVM","It was in library!")
+                inLibrary = true
+                _isInLibrary.value = true
+            } else {
+                Log.d("MediaDetVM","It wasn't in library!")
+            }
+        }
+        _isInLibrary.value = inLibrary
+        return inLibrary
+    }
+    fun checkFavorites() : Boolean {
+        var inFavorites = false
+        viewModelScope.launch {
+            token = sessionRepository.getAccessToken()
+            Log.d("MediaDetVM","Checking for favorite $mediaId")
+            val result = libraryResultsRepository.checkFavorites(mediaId.value, token)
+            if (result == true) {
+                Log.d("MediaDetVM","It was in favorites!")
+                inFavorites = true
+                _isInFavorites.value = true
+            } else {
+                Log.d("MediaDetVM","It wasn't in favorites!")
+            }
+        }
+        _isInFavorites.value = inFavorites
+        return inFavorites
     }
 
 }

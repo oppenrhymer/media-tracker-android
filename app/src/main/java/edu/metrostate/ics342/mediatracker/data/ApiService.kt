@@ -1,11 +1,15 @@
 package edu.metrostate.ics342.mediatracker.data
 
+import edu.metrostate.ics342.mediatracker.data.model.AddFavoriteRequest
 import edu.metrostate.ics342.mediatracker.data.model.CreateUserRequest
 import edu.metrostate.ics342.mediatracker.data.model.CreateUserResponse
+import edu.metrostate.ics342.mediatracker.data.model.Favorite
 import edu.metrostate.ics342.mediatracker.data.model.LibraryItem
 import edu.metrostate.ics342.mediatracker.data.model.Media
 import edu.metrostate.ics342.mediatracker.data.model.MediaDetail
 import edu.metrostate.ics342.mediatracker.data.model.MediaSearchResponse
+import edu.metrostate.ics342.mediatracker.data.model.PutIntoLibraryRequest
+import edu.metrostate.ics342.mediatracker.data.model.PutIntoLibraryResponse
 import edu.metrostate.ics342.mediatracker.data.model.Review
 import edu.metrostate.ics342.mediatracker.data.model.TokenRequest
 import edu.metrostate.ics342.mediatracker.data.model.TokenResponse
@@ -44,10 +48,20 @@ interface ApiService {
     @GET("library/{id}")
     suspend fun getLibrary(
         @Path("id") id: Int = -1
-    ) : Response<LibraryItem>
+    ) : Response<PutIntoLibraryResponse>
 
+    @POST("library")
+    suspend fun putIntoLibrary(@Body request: PutIntoLibraryRequest) : Response<PutIntoLibraryResponse>
     @GET("reviews")
     suspend fun getReviews(
         @Query("mediaId") id: Int = -1
     ) : Response<List<Review>>
+
+    @POST("favorites")
+    suspend fun addToFavorites(@Body request: AddFavoriteRequest) : Response<Favorite>
+
+    @GET("favorites/{id}")
+    suspend fun checkFavorites(
+        @Path("id") id: Int = -1
+    ) : Response<Favorite>
 }
