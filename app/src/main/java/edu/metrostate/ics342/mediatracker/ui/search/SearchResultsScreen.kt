@@ -121,11 +121,11 @@ fun SearchResultsScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
-        MediaResultCard(
+        /*MediaResultCard(
             media           = badMedia,
             onClick = { onMediaClick(badMedia.id)}
 
-        )
+        )*/
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)

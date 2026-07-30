@@ -5,6 +5,7 @@ import edu.metrostate.ics342.mediatracker.data.model.AddFavoriteRequest
 import edu.metrostate.ics342.mediatracker.data.model.LibraryItem
 import edu.metrostate.ics342.mediatracker.data.model.MediaDetail
 import edu.metrostate.ics342.mediatracker.data.model.PutIntoLibraryRequest
+import edu.metrostate.ics342.mediatracker.data.model.PutLibraryRequest
 import edu.metrostate.ics342.mediatracker.data.network.ApiConstants
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -13,6 +14,39 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 class LibraryResultsRepository() {
+    suspend fun getLibraryItems(status: String, accessToken: String?) : List<LibraryItem> {
+        val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val originalRequest = chain.request()
+                val newRequest = originalRequest.newBuilder()
+                    .header("Authorization", "Bearer $accessToken")
+                    .build()
+                chain.proceed(newRequest)
+            }
+            .build()
+        val api: ApiService = Retrofit.Builder()
+            .baseUrl(ApiConstants.BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(
+                Json.asConverterFactory(
+                    contentType="application/json; charset=utf-8".toMediaType()))
+            .build()
+            .create(ApiService::class.java)
+
+        Log.d("LibraryRepository", "getLibraryItems-->id: $status");
+        val result = api.getLibraryItems(
+            status = status
+        )
+        if (result != null) {
+            Log.d("LibraryRepository","getLibraryItems result: $result")
+            Log.d("LibraryRepository","getLibraryItems result.body: " + result.body())
+        }
+
+        if (result.code() == 404) {
+            Log.d("LibraryRepository", "NOT IN LIBRARY")
+        }
+        return result.body()!!
+    }
     suspend fun checkLibrary(id: Int, accessToken: String?) : Int {
         val okHttpClient = OkHttpClient.Builder()
             .addInterceptor { chain ->
@@ -79,6 +113,66 @@ class LibraryResultsRepository() {
         }
 
         return result.code()
+    }
+
+    suspend fun updateLibraryItem(mediaId: Int, status: String, accessToken: String?) : Int {
+        val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val originalRequest = chain.request()
+                val newRequest = originalRequest.newBuilder()
+                    .header("Authorization", "Bearer $accessToken")
+                    .build()
+                chain.proceed(newRequest)
+            }
+            .build()
+        val api: ApiService = Retrofit.Builder()
+            .baseUrl(ApiConstants.BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(
+                Json.asConverterFactory(
+                    contentType="application/json; charset=utf-8".toMediaType()))
+            .build()
+            .create(ApiService::class.java)
+
+        Log.d("LibraryRepository", "etLibrary-->id: $mediaId");
+        val putLibraryRequest = PutLibraryRequest(
+            status = status
+        )
+
+        val result = api.updateLibrary(mediaId,putLibraryRequest)
+        if (result != null) {
+            Log.d("LibraryRepository","putIntoLibrary result: $result")
+            Log.d("LibraryRepository","putIntoLibrary result.body: " + result.body())
+        }
+
+        return result.code()
+    }
+
+    suspend fun removeFromLibrary(id: Int, accessToken: String?) : Int {
+        val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val originalRequest = chain.request()
+                val newRequest = originalRequest.newBuilder()
+                    .header("Authorization", "Bearer $accessToken")
+                    .build()
+                chain.proceed(newRequest)
+            }
+            .build()
+        val api: ApiService = Retrofit.Builder()
+            .baseUrl(ApiConstants.BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(
+                Json.asConverterFactory(
+                    contentType="application/json; charset=utf-8".toMediaType()))
+            .build()
+            .create(ApiService::class.java)
+
+        Log.d("LibraryRepository", "etLibrary-->id: $id");
+
+        api.deleteFromLibrary(id)
+
+
+        return 1
     }
 
     suspend fun addToFavorites(id: Int, accessToken: String?): Int {
