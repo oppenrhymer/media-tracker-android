@@ -1,5 +1,6 @@
 package edu.metrostate.ics342.mediatracker.ui.detail
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -10,8 +11,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.*
@@ -57,6 +60,10 @@ fun MediaDetailScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val mediaNotFound by viewModel.mediaNotFound.collectAsState()
     val reviews by viewModel.reviews.collectAsState()
+    val inLibrary by viewModel.isInLibrary.collectAsState()
+    val inFavorites by viewModel.isInFavorites.collectAsState()
+
+    val context = LocalContext.current
 
     val testMedia = Media(id = 10, mediaType = "book",  title = "Neuromancer",                                author = "William Gibson",          publishedYear = 1984, averageRating = 4.2f, ratingCount = 876,  genres = listOf("Science Fiction", "Cyberpunk"))
     val testMediaDescription = "A book about computer ghosts and console cowboys.\nA book about computer ghosts and console cowboys.\nA book about computer ghosts and console cowboys."
@@ -222,7 +229,10 @@ fun MediaDetailScreen(
 
 
                     Button(
-                        onClick = {},
+                        onClick = {
+                            val result = viewModel.putIntoLibrary()
+                            Toast.makeText(context, result, Toast.LENGTH_SHORT).show()
+                                  },
                         modifier = Modifier
                             .fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
@@ -232,20 +242,30 @@ fun MediaDetailScreen(
                         shape = RoundedCornerShape(20.dp),
 
                         ) {
-                        Icon(Icons.Default.Add, contentDescription = "plus sign")
-                        Text("Want to")
+                        when (inLibrary) {
+                            false -> { Icon(Icons.Default.Add, contentDescription = "plus sign")
+                                    Text("Want to")}
+                            else -> {Icon(Icons.Default.Remove, contentDescription = "minus sign")
+                                    Text("Don't Want to")}
+                        }
+
 
                     }
                     OutlinedButton(
-                        onClick = { },
+                        onClick = { viewModel.saveToFavorites()},
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.outlinedButtonColors(
                             contentColor = MaterialTheme.colorScheme.primary
                         ),
                         shape = RoundedCornerShape(20.dp)
                     ) {
-                        Icon(Icons.Default.FavoriteBorder, contentDescription = "favorite border")
-                        Text("Save")
+                        when (inFavorites) {
+                            false -> { Icon(Icons.Default.FavoriteBorder, contentDescription = "favorite border")
+                                Text("Save")}
+                            else -> {Icon(Icons.Default.Favorite, contentDescription = "favorite")
+                                Text("Defavorite")}
+                        }
+
                     }
 
 
