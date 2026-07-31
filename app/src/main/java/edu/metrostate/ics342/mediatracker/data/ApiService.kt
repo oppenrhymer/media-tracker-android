@@ -8,6 +8,7 @@ import edu.metrostate.ics342.mediatracker.data.model.LibraryItem
 import edu.metrostate.ics342.mediatracker.data.model.Media
 import edu.metrostate.ics342.mediatracker.data.model.MediaDetail
 import edu.metrostate.ics342.mediatracker.data.model.MediaSearchResponse
+import edu.metrostate.ics342.mediatracker.data.model.PostReviewRequest
 
 import edu.metrostate.ics342.mediatracker.data.model.PutIntoLibraryRequest
 import edu.metrostate.ics342.mediatracker.data.model.PutIntoLibraryResponse
@@ -88,4 +89,9 @@ interface ApiService {
     suspend fun checkFavorites(
         @Path("id") id: Int = -1
     ) : Response<Favorite>
+
+    @POST("reviews")
+    suspend fun postReview(
+        @Body request: PostReviewRequest
+    ) : Response<Review>
 }

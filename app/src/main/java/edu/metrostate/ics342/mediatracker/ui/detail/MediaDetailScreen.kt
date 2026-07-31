@@ -37,6 +37,9 @@ import edu.metrostate.ics342.mediatracker.data.model.creatorCredit
 import edu.metrostate.ics342.mediatracker.theme.DarkBackground
 import edu.metrostate.ics342.mediatracker.theme.MovieContainer
 import edu.metrostate.ics342.mediatracker.theme.OnMovieContainer
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 // ── STUB — Students build this in Week 7 ─────────────────────────────────────
@@ -353,7 +356,7 @@ fun MediaDetailScreen(
         //FakeReviewCard(pageMedia, name = "losermedia444", rating = 1.8f, reviewText = "I never learned to read", onClick = {})
         if (reviews.size > 0) {
             reviews.forEach {
-                FakeReviewCard(it.media, name = it.userId, it.rating, it.reviewText, onClick = {} )
+                FakeReviewCard(it.media, name = it.userId, it.rating, it.reviewText, it.createdAt, onClick = {} )
             }
         }
     }
@@ -405,6 +408,7 @@ fun FakeReviewCard(
     name: String,
     rating: Int,
     reviewText: String?,
+    createdAt: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -463,7 +467,7 @@ fun FakeReviewCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Text("2d ago",
+                    Text(getDaysAgo(createdAt).toString() + "d ago",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -483,6 +487,13 @@ fun FakeReviewCard(
             }
         }
     }
+}
+fun getDaysAgo(strDate: String): Long {
+    val year = strDate.substring(0,4).toInt()
+    val month = strDate.substring(5,7).toInt()
+    val day = strDate.substring(8,10).toInt()
+    val dateAdded = LocalDate.of(year, month, day)
+    return abs(dateAdded.until(LocalDate.now(), ChronoUnit.DAYS))
 }
 @Preview
 @Composable
