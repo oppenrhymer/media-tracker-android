@@ -22,6 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -33,6 +36,7 @@ import coil.compose.AsyncImage
 import edu.metrostate.ics342.mediatracker.R
 import edu.metrostate.ics342.mediatracker.data.model.Media
 import edu.metrostate.ics342.mediatracker.data.model.MediaDetail
+import edu.metrostate.ics342.mediatracker.data.model.Review
 import edu.metrostate.ics342.mediatracker.data.model.creatorCredit
 import edu.metrostate.ics342.mediatracker.theme.DarkBackground
 import edu.metrostate.ics342.mediatracker.theme.MovieContainer
@@ -63,10 +67,12 @@ fun MediaDetailScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val mediaNotFound by viewModel.mediaNotFound.collectAsState()
     val reviews by viewModel.reviews.collectAsState()
+    val hasReviewedIndex by viewModel.hasReviewedIndex.collectAsState()
     val inLibrary by viewModel.isInLibrary.collectAsState()
     val inFavorites by viewModel.isInFavorites.collectAsState()
 
     val context = LocalContext.current
+
 
     val testMedia = Media(id = 10, mediaType = "book",  title = "Neuromancer",                                author = "William Gibson",          publishedYear = 1984, averageRating = 4.2f, ratingCount = 876,  genres = listOf("Science Fiction", "Cyberpunk"))
     val testMediaDescription = "A book about computer ghosts and console cowboys.\nA book about computer ghosts and console cowboys.\nA book about computer ghosts and console cowboys."
@@ -329,11 +335,37 @@ fun MediaDetailScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("REVIEWS (" + pageMedia.reviewCount + ")", style = MaterialTheme.typography.labelSmall,
+                Text("REVIEWS (" + reviews.size + ")", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = { onWriteReview(mediaId) }) {
-                    Text("+ Write Review")
+                if (hasReviewedIndex == -1) {
+                    TextButton(onClick = { onWriteReview(mediaId) }) {
+                        Text("+ Write Review")
+                    }
                 }
+            }
+            if (reviews.size > 0) {
+                if (hasReviewedIndex != -1) {
+                    FakeReviewCard(reviews.get(hasReviewedIndex).media, reviews.get(hasReviewedIndex).id, name = reviews.get(hasReviewedIndex).user?.displayName ?: "", reviews.get(hasReviewedIndex).rating,
+                        reviews.get(hasReviewedIndex).reviewText, reviews.get(hasReviewedIndex).createdAt, true, onClick = {}, onEditReview = { onWriteReview(it)}, viewModel = viewModel )
+                }
+                reviews.forEachIndexed { index, it ->
+                    if (hasReviewedIndex != -1 && index != hasReviewedIndex) {
+                        FakeReviewCard(
+                            it.media,
+                            it.id,
+                            name = it.user?.displayName ?: "",
+                            it.rating,
+                            it.reviewText,
+                            it.createdAt,
+                            false,
+                            onClick = {},
+                            onEditReview = { it },
+                            viewModel = viewModel)
+                    }
+                }
+            } else {
+                Text("Be the first to review!", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             Column(
@@ -354,11 +386,7 @@ fun MediaDetailScreen(
         //FakeReviewCard(pageMedia, name = "George", rating = 4.8f, reviewText = "Great job!", onClick = {})
         //FakeReviewCard(pageMedia, name = "on_the_case", rating = 3.8f, reviewText = "Awesome book to read", onClick = {})
         //FakeReviewCard(pageMedia, name = "losermedia444", rating = 1.8f, reviewText = "I never learned to read", onClick = {})
-        if (reviews.size > 0) {
-            reviews.forEach {
-                FakeReviewCard(it.media, name = it.userId, it.rating, it.reviewText, it.createdAt, onClick = {} )
-            }
-        }
+
     }
 }
 
@@ -405,13 +433,18 @@ fun getMediaTypeCountValue(pageMedia: MediaDetail) : String {
 @Composable
 fun FakeReviewCard(
     media: Media?,
+    reviewId: Int,
     name: String,
     rating: Int,
     reviewText: String?,
     createdAt: String,
+    edit: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onEditReview: (Int)-> Unit,
+    viewModel: MediaDetailViewModel
 ) {
+    var showDeleteDialog by remember { mutableStateOf(false)}
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -480,11 +513,71 @@ fun FakeReviewCard(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.tertiary
                 )
-                Text(
-                    reviewText.toString(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        reviewText.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (edit) {
+                        Button(
+                            onClick = {
+                                onEditReview(media?.id ?: -1)
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            shape = RoundedCornerShape(20.dp),
+
+                            ) {
+                            Text("Edit")
+
+                        }
+                        Button(
+                            onClick = {
+                                showDeleteDialog = true
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            shape = RoundedCornerShape(20.dp),
+
+                            ) {
+                            Text("Delete")
+
+                        }
+                        if (showDeleteDialog) {
+                            AlertDialog(
+                                onDismissRequest = {
+                                    showDeleteDialog = false
+                                }, // Handles clicking outside or back button
+                                title = { Text(text = "Confirm Action") },
+                                text = { Text(text = "Are you sure you want to permanently delete this review?") },
+                                confirmButton = {
+                                    TextButton(onClick = {
+                                        showDeleteDialog = false
+                                        viewModel.deleteReview(reviewId)
+                                    }) {
+                                        Text("Confirm")
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showDeleteDialog = false }) {
+                                        Text("Cancel")
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
             }
+
         }
     }
 }

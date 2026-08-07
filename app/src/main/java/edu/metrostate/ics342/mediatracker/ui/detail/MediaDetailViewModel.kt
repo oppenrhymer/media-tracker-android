@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.collections.forEachIndexed
 
 class MediaDetailViewModel( application: Application) : AndroidViewModel(application) {
 
@@ -36,6 +37,7 @@ class MediaDetailViewModel( application: Application) : AndroidViewModel(applica
             token = sessionRepository.getAccessToken()
         }
     }
+    private var userId = ""
     private val _isInFavorites = MutableStateFlow(false)
     val isInFavorites: StateFlow<Boolean> = _isInFavorites.asStateFlow()
 
@@ -46,12 +48,18 @@ class MediaDetailViewModel( application: Application) : AndroidViewModel(applica
     private val _mediaId = MutableStateFlow(-1)
     val mediaId: StateFlow<Int> = _mediaId.asStateFlow()
 
+    private val _hasReviewedIndex = MutableStateFlow(-1)
+    val hasReviewedIndex: StateFlow<Int> = _hasReviewedIndex.asStateFlow()
+
     private val _mediaNotFound = MutableStateFlow(false)
     val mediaNotFound = _mediaNotFound.asStateFlow()
 
     private val _currMedia = MutableStateFlow<MediaDetail>(MediaDetail(id = -1, mediaType = "blank", title="NOT FOUND"))
     val currMedia: StateFlow<MediaDetail> = _currMedia.asStateFlow()
     fun setMediaId(id: Int) { _mediaId.value = id }
+
+    fun getUserId() : String {return userId}
+
 
     private val _reviews = MutableStateFlow<List<Review>>(emptyList())
 
@@ -61,6 +69,7 @@ class MediaDetailViewModel( application: Application) : AndroidViewModel(applica
         viewModelScope.launch {
 
             token = sessionRepository.getAccessToken()
+            userId = sessionRepository.getUser()?.id ?: ""
             Log.d("MediaDetVM", "Accesstoken in getMediaDetail() : " + token)
             val result = mediaResultsRepository.getMediaDetail(mediaId.value, token)
             _mediaId.value = result.id
@@ -69,6 +78,12 @@ class MediaDetailViewModel( application: Application) : AndroidViewModel(applica
             } else {
                 _reviews.value = reviewResultsRepository.getReviews(_mediaId.value, token)
 
+                _reviews.value.forEachIndexed { index, review ->
+                    if (review.userId == userId) {
+                        _hasReviewedIndex.value = index
+                    }
+
+                }
                 //val result = libraryResultsRepository.checkLibrary(_mediaId.value, token)
                 //Log.d("MediaDetVM","checkLibary result: $result")
                 checkLibrary()
@@ -145,6 +160,22 @@ class MediaDetailViewModel( application: Application) : AndroidViewModel(applica
         }
         _isInFavorites.value = inFavorites
         return inFavorites
+    }
+    fun deleteReview(reviewId: Int) {
+        val backup = _reviews.value.find { reviewId == it.id}
+        _reviews.value = _reviews.value.filter {reviewId != it.id}
+        Log.d("MediaDetVM","deleteReview called on $reviewId")
+        viewModelScope.launch {
+            token = sessionRepository.getAccessToken()
+            try {
+                reviewResultsRepository.deleteReview(reviewId, token)
+            } catch (e: Exception) {
+                Log.d("MediaDetVM","Exception: " + e)
+                _reviews.value = _reviews.value + listOfNotNull(backup)
+
+            }
+
+        }
     }
 
 }

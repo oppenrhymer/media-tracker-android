@@ -9,3 +9,9 @@ data class PostReviewRequest(
     val reviewText: String,
     val shareToFeed: Boolean
 )
+
+@Serializable
+data class UpdateReviewRequest(
+    val rating: Int,
+    val reviewText: String
+)
