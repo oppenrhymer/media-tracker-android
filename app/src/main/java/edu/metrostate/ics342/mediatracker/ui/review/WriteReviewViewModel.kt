@@ -29,6 +29,9 @@ class WriteReviewViewModel(application: Application) : AndroidViewModel(applicat
     private val _reviewText = MutableStateFlow("")
     val reviewText: StateFlow<String> = _reviewText.asStateFlow()
 
+    private val _shareFeed = MutableStateFlow(true)
+    val shareFeed: StateFlow<Boolean> = _shareFeed.asStateFlow()
+
     // TODO (Week 8): Add rating StateFlow, reviewText StateFlow, shareToFeed StateFlow.
     // Wire to POST /reviews on submit.
     private val _rating = MutableStateFlow(0)
@@ -57,6 +60,8 @@ class WriteReviewViewModel(application: Application) : AndroidViewModel(applicat
                 Log.d("WriteReviewVM","Review found!")
                 _review.value = result.get(0)
                 _rating.value = _review.value.rating
+                _reviewText.value = _review.value.reviewText.toString()
+
             } else {
                 Log.d("WriteReviewVM","Review not found!")
             }
@@ -65,8 +70,10 @@ class WriteReviewViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
     fun postReview(reviewTxt: String, shareToFeed: Boolean) {
+
         viewModelScope.launch {
-            val result = reviewResultsRepository.postReview(id = _currMedia.value.id,rating = _rating.value, reviewText = reviewTxt, shareToFeed = shareToFeed, accessToken = token)
+            reviewResultsRepository.postReview(id = _currMedia.value.id,rating = _rating.value, reviewText = reviewTxt, shareToFeed = shareToFeed, accessToken = token)
+
         }
     }
 }

@@ -17,6 +17,7 @@ import edu.metrostate.ics342.mediatracker.data.model.PutLibraryRequest
 import edu.metrostate.ics342.mediatracker.data.model.Review
 import edu.metrostate.ics342.mediatracker.data.model.TokenRequest
 import edu.metrostate.ics342.mediatracker.data.model.TokenResponse
+import edu.metrostate.ics342.mediatracker.data.model.UpdateReviewRequest
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -94,4 +95,15 @@ interface ApiService {
     suspend fun postReview(
         @Body request: PostReviewRequest
     ) : Response<Review>
+
+    @PUT("reviews/{id}")
+    suspend fun updateReview(
+        @Path ("id") id: Int = -1,
+        @Body request: UpdateReviewRequest
+    ) : Response<Review>
+
+    @DELETE("reviews/{id}")
+    suspend fun deleteReview(
+        @Path("id") id: Int = -1
+    ) : Unit
 }

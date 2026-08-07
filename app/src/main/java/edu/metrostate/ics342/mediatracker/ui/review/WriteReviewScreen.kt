@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -75,7 +76,10 @@ fun WriteReviewScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val review by viewModel.review.collectAsState()
     val rating by viewModel.rating.collectAsState()
+    val revText by viewModel.reviewText.collectAsState()
+    val shrFeed by viewModel.shareFeed.collectAsState()
 
+    val context = LocalContext.current
 
     //val reviewText by viewModel.reviewText.collectAsState()
     var reviewText by remember { mutableStateOf("")}
@@ -84,6 +88,7 @@ fun WriteReviewScreen(
     LaunchedEffect(mediaId) {
         viewModel.setMediaId(mediaId)
         viewModel.getMediaDetail()
+
     }
     Column(modifier = Modifier.fillMaxSize()) {
 
@@ -136,10 +141,12 @@ fun WriteReviewScreen(
                 Button(
                     onClick  = {
                         viewModel.postReview(reviewText, shareToFeed)
+
                     },
                     enabled  = true, //TODO change to something meaningful
                     modifier = Modifier
-                        .height(34.dp),
+                        .height(34.dp)
+                        .testTag("post_button"),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
